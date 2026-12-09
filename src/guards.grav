@@ -6,9 +6,8 @@
 //   if (web.attempt(req, {"email": email, "password": password}, remember)) { ... }
 //   web.user(req)      web.check(req)      web.logout(req)
 import "std"
-import "std/net"
-import "apogee-http"
-import "apogee-session"
+import { CookieJar, Request } from "apogee-http"
+import { Session } from "apogee-session"
 import "hasher.grav"
 
 namespace apogee {

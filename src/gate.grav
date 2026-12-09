@@ -8,7 +8,7 @@
 //   gate.allows(user, "update", [post])
 //   gate.authorize(user, "delete", [post])             // AuthorizationException (403) when not
 import "std"
-import "apogee-http"
+import { HttpException } from "apogee-http"
 
 namespace apogee {
 
@@ -121,7 +121,7 @@ namespace apogee {
         }
         private fn decide(user: any, ability: string, args: Array<any>) -> Decision {
             // A policy, by the first argument's class (a model) or a class name given as text.
-            if (args.size() > 0) {
+            if (!args.isEmpty()) {
                 let p = self.policyOf(args[0]);
                 if (p != null) {
                     let info = ClassInfo.of(p);

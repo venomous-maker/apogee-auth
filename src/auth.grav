@@ -10,7 +10,7 @@
 //   router.aliasMiddleware("can", fn(a: Array<string>) -> Middleware { return new Authorize(auth, a) })        // "can:update,post"
 import "std"
 import "std/net"
-import "apogee-http"
+import { FlashStore, HttpException, Middleware, OldInputStore, Request, Response } from "apogee-http"
 import "guards.grav"
 import "gate.grav"
 
@@ -57,7 +57,7 @@ namespace apogee {
         private names: Array<string>
         constructor(auth: AuthManager, names: Array<string> = new Array<string>()) { self.auth = auth; self.names = names; }
         fn handle(req: Request, next: fn(Request) -> Response) -> Response {
-            let tried = self.names.size() == 0 ? [self.auth.defaultGuard] as Array<string> : self.names;
+            let tried = self.names.isEmpty() ? [self.auth.defaultGuard] as Array<string> : self.names;
             for (n in tried) {
                 if (self.auth.guard(n).user(req) != null) { return AuthManager.attachCookies(req, next(req)); }
             }
@@ -88,7 +88,7 @@ namespace apogee {
         private ability: string
         private params: Array<string>
         constructor(auth: AuthManager, args: Array<string>) {
-            if (args.size() == 0) { throw new ValueError("can: needs an ability, as in can:update,post"); }
+            if (args.isEmpty()) { throw new ValueError("can: needs an ability, as in can:update,post"); }
             self.auth = auth;
             self.ability = args[0];
             self.params = new Array<string>();
