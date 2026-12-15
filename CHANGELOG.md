@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.2.5 (2026-12-15)
+
 - Dependencies moved to their new releases: apogee-session 0.2.5.
 
 ## 0.2.4 (2026-12-09)
