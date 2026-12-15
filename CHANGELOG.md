@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+- Dependencies moved to their new releases: apogee-session 0.2.5.
+
 ## 0.2.4 (2026-12-09)
 
 - Needs grav 1.15.0 or later: with 1.14, the standard library's `Pool` and
