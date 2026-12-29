@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.3.1 (2026-12-29)
+
 ## Unreleased
 
 ### Security
