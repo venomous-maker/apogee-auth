@@ -6,6 +6,17 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## Unreleased
+
+### Security
+
+- **Signing in no longer tells which accounts exist.** An unknown email was refused without
+  checking a password, so the answer came back at once, and the time of a refusal told an
+  attacker whether the address had an account. Now an unknown email costs one password check
+  too (`Passwords.checkNobody`), in the session guard's `attempt` and `validate` and in the
+  Basic guard. A provider with its own `validateCredentials` gets the same check at
+  `Passwords`' cost.
+
 ## 0.3.0 (2026-12-29)
 
 - Needs grav 1.24.0 or later, and the new releases of the packages it depends on.
