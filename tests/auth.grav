@@ -92,6 +92,36 @@ test "remember me: a new session finds the user by the signed cookie, until logo
     assertEq(g.check(again), false)
 }
 
+// The least of three runs of f, in milliseconds.
+fn fastestMs(f: fn()) -> long {
+    let best: long = 1000000
+    for (_i in 0..3) { let t0 = Time.monotonicMs(); f(); let ms = Time.monotonicMs() - t0; if (ms < best) { best = ms } }
+    return best
+}
+
+test "an unknown email takes as long to refuse as a wrong password, in every guard" {
+    let p = users()
+    Passwords.iterations = 200000                                         // (slow enough to measure)
+    let list = new Array<any>()
+    list.push(new User(1, "ada@x.io", "secret1", "editor"))
+    let slow = new MemoryUserProvider(list)
+    let g = new SessionGuard("web", slow, new CookieJar("k"))
+    let store = new MemorySessionStore()
+    let wrong = fastestMs(fn() { assertEq(g.attempt(withSession(Request.make("POST", "/login"), store), {"email": "ada@x.io", "password": "nope"}), false) })
+    let nobody = fastestMs(fn() { assertEq(g.attempt(withSession(Request.make("POST", "/login"), store), {"email": "eve@x.io", "password": "nope"}), false) })
+    let check = fastestMs(fn() { assertEq(g.validate({"email": "eve@x.io", "password": "nope"}), false) })
+    let basic = new BasicGuard("basic", slow)
+    let viaBasic = fastestMs(fn() {
+        let b = Request.make("GET", "/admin")
+        b.http.headers.set("Authorization", "Basic " + Base64.encode("eve@x.io:nope"))
+        assertEq(basic.check(b), false)
+    })
+    assert(wrong >= 4, "a wrong password costs a check (${wrong} ms)")
+    for (ms in [nobody, check, viaBasic]) { assert(ms * 2 >= wrong, "an unknown email took ${ms} ms, a wrong password ${wrong} ms") }
+    assertEq(Passwords.checkNobody("anything"), false)
+    Passwords.iterations = 1000
+}
+
 test "token and Basic guards" {
     let provider = users()
     let token = provider.issueApiToken(provider.retrieveById("2"))

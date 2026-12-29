@@ -23,6 +23,12 @@ namespace apogee {
             if (n < 1 || parts[4].length != 64) { return false; }
             return Hash.equals(Hash.pbkdf2Sha256(password, parts[3], n, 32), parts[4]);
         }
+        // For a user that does not exist: the work of one check at today's cost, so the answer to a
+        // sign-in takes as long whether or not the account exists. Always false.
+        static fn checkNobody(password: string) -> bool {
+            // (a key is 64 hex digits, so it never equals "nobody")
+            return Hash.equals(Hash.pbkdf2Sha256(password, "apogee-nobody-00", Passwords.iterations, 32), "nobody");
+        }
         // Whether `hash` was made with other parameters than today's (make a new one at the next sign-in).
         static fn needsRehash(hash: string) -> bool {
             let parts = Str.split(hash, "$");
