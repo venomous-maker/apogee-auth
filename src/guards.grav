@@ -24,6 +24,15 @@ namespace apogee {
     }
 
     // Where users come from (a table through Orbit, a directory, a file).
+    class Guards {
+        // No user matched: spend a password check anyway, so response times do not tell
+        // which accounts exist. Always false.
+        static fn nobody(credentials: HashMap<string, any>) -> bool {
+            let pw = credentials.getOr("password", null);
+            return pw != null && Passwords.checkNobody(str(pw));
+        }
+    }
+
     interface UserProvider {
         fn retrieveById(id: string) -> any
         // The user the credentials point at, without checking the password
@@ -143,12 +152,14 @@ namespace apogee {
 
         fn validate(credentials: HashMap<string, any>) -> bool {
             let u = self.provider.retrieveByCredentials(credentials);
-            return u != null && self.provider.validateCredentials(u, credentials);
+            if (u == null) { return Guards.nobody(credentials); }
+            return self.provider.validateCredentials(u, credentials);
         }
         // Signs in the user the credentials match; whether they did.
         fn attempt(req: Request, credentials: HashMap<string, any>, remember: bool = false) -> bool {
             let u = self.provider.retrieveByCredentials(credentials);
-            if (u == null || !self.provider.validateCredentials(u, credentials)) { return false; }
+            if (u == null) { return Guards.nobody(credentials); }
+            if (!self.provider.validateCredentials(u, credentials)) { return false; }
             self.login(req, u, remember);
             return true;
         }
@@ -219,14 +230,16 @@ namespace apogee {
             creds.put(self.field, c[0]);
             creds.put("password", c[1]);
             let u = self.provider.retrieveByCredentials(creds);
-            if (u == null || !self.provider.validateCredentials(u, creds)) { return null; }
+            if (u == null) { Guards.nobody(creds); return null; }
+            if (!self.provider.validateCredentials(u, creds)) { return null; }
             req.user = u;
             req.set("auth.guard", self.guardName);
             return u;
         }
         fn validate(credentials: HashMap<string, any>) -> bool {
             let u = self.provider.retrieveByCredentials(credentials);
-            return u != null && self.provider.validateCredentials(u, credentials);
+            if (u == null) { return Guards.nobody(credentials); }
+            return self.provider.validateCredentials(u, credentials);
         }
     }
 }
